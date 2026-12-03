@@ -18,11 +18,42 @@ raspberry pi and turn them into a podcast that can be subscribed to on my phone.
 -----
 Usage
 
-The program takes three arguments. The first -url is the public base url to publish the
-podcasts under. The hostname should be the hostname of your machine. The -port is the TCP port to listen on. The -dir is
-the root directory where the application will look for podcast directories.
+Ad-hoc Casts embeds a Tailscale node (tsnet) and publishes the podcasts to the
+internet with Tailscale Funnel at https://<hostname>.<tailnet>.ts.net/. No
+Docker, tailscaled, or reverse proxy is needed.
 
-./adhoccasts -dir /Users/efarrer/Podcasts/ -url http://adhoccasts.duckdns.org:8080
+./adhoccasts -dir /media/thumbdrive/adhoccasts/
+
+Flags:
+  -dir         Root directory where the application looks for podcast directories.
+  -hostname    Tailscale hostname (default "adhoccasts").
+  -state       Where the Tailscale node state is stored (default ~/.config/adhoccasts).
+  -login-addr  Local address of the setup page served until the node is authorized
+               (default ":8099", empty disables it).
+  -local       Serve plain HTTP on this address without Tailscale, for development.
+  -url         Public base url in -local mode.
+
+First start: the node has to be added to your tailnet. Either set the
+TS_AUTHKEY environment variable, or open http://<this machine>:8099/ (or the
+login URL printed in the log) and click "Authorize this device". After that the
+node identity is kept in the -state directory and no key is needed.
+
+Tailnet requirements:
+  * HTTPS certificates enabled (admin console, DNS page).
+  * Funnel allowed for the node in the tailnet policy, e.g.
+      "nodeAttrs": [{"target": ["autogroup:member"], "attr": ["funnel"]}]
+  * Recommended: disable key expiry for the node so it doesn't drop off.
+
+To run it as a systemd user service, see deploy/adhoccasts.service:
+
+cp deploy/adhoccasts.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now adhoccasts
+journalctl --user -u adhoccasts -f
+
+For local development without Tailscale:
+
+./adhoccasts -local :8080 -dir ~/Podcasts/
 
 ------------------------------------
 Directory layout for ad-hoc podcasts

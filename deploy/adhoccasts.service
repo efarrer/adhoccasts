@@ -1,0 +1,21 @@
+[Unit]
+Description=Ad-hoc Casts podcast server (Tailscale Funnel)
+Wants=network-online.target
+After=network-online.target
+
+# Installed as a systemd *user* unit (lingering is enabled for pi):
+#   cp deploy/adhoccasts.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now adhoccasts
+#   journalctl --user -u adhoccasts -f
+[Service]
+Type=simple
+WorkingDirectory=/home/pi/adhoccasts
+ExecStart=/home/pi/adhoccasts/adhoccasts -dir /media/thumbdrive/adhoccasts/
+# Only needed for the very first start; afterwards the node identity is kept in
+# ~/.config/adhoccasts. Alternatively open http://<pi>:8099/ to authorize.
+#Environment=TS_AUTHKEY=tskey-auth-...
+Restart=always
+RestartSec=10s
+
+[Install]
+WantedBy=default.target

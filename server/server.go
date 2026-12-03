@@ -36,7 +36,9 @@ func NewServeMux(rootUrl, rootDir string, fs Filesystemer) (*ServeMux, error) {
 	}, nil
 }
 
-func (mux *ServeMux) ListenAndServe(addr string) error {
+// Handler returns the http.Handler that serves the podcasts. It must only be
+// called once per ServeMux.
+func (mux *ServeMux) Handler() http.Handler {
 	indexer := handler.NewIndexer(mux.rootUrl, mux.rootDir, mux.fs)
 	rsser := handler.NewRsser(mux.rootUrl, mux.rootDir, mux.fs)
 	logger := handler.NewLogger()
@@ -47,5 +49,5 @@ func (mux *ServeMux) ListenAndServe(addr string) error {
 	h = logger.Wrap(h)
 	mux.HttpServeMux.Handle("/", h)
 
-	return http.ListenAndServe(addr, mux.HttpServeMux)
+	return mux.HttpServeMux
 }
