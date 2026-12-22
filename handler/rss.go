@@ -102,7 +102,7 @@ func (rsser Rsser) Render(podcastDir string) (Rss, error) {
 	}
 
 	rss := Rss{
-		XMLName: xml.Name{"", ""},
+		XMLName: xml.Name{Space: "", Local: ""},
 		Version: "2.0",
 		Channel: Channel{
 			Title:         dirToTitle(podcastDir),

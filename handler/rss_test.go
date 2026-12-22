@@ -50,7 +50,7 @@ func TestRsser_HandlesFunkyNames(t *testing.T) {
 	rss.Channel.LastBuildDate = ""
 
 	expectedRss := handler.Rss{
-		XMLName: xml.Name{"", ""},
+		XMLName: xml.Name{Space: "", Local: ""},
 		Version: "2.0",
 		Channel: handler.Channel{
 			Title:       "this dir has spaces",
